@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMS Numbers Shop - Auth & Admin Panel</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- ASOSIY STYLLAR --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', sans-serif;
+      }
+      body {
+        background: #f8fafc;
+        color: #1e293b;
+      }
+
+      /* --- AUTH MODAL (KIRISH VA RO'YXATDAN O'TISH) --- */
+      .auth-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #0f172a;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 3000;
+        padding: 20px;
+      }
+      .auth-box {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+      }
+      .auth-box h2 {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #0f172a;
+        text-align: center;
+      }
+      .auth-box p {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #334155;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.2s;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: #2563eb;
+      }
+      .auth-btn {
+        background: #2563eb;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        width: 100%;
+        cursor: pointer;
+        margin-top: 10px;
+        font-size: 15px;
+      }
+      .auth-btn:hover {
+        background: #1d4ed8;
+      }
+      .switch-auth {
+        text-align: center;
+        margin-top: 15px;
+        font-size: 13px;
+        color: #64748b;
+      }
+      .switch-auth span {
+        color: #2563eb;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .switch-auth span:hover {
+        text-decoration: underline;
+      }
+
+      /* --- HEADER --- */
+      header {
+        background: #fff;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      .logo {
+        font-size: 24px;
+        font-weight: 800;
+        color: #2563eb;
+        letter-spacing: -0.5px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      select,
+      #search,
+      #sort {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        font-size: 14px;
+        outline: none;
+        background: #fff;
+      }
+      #search {
+        width: 220px;
+      }
+
+      #cartBtn,
+      .profile-btn,
+      .admin-panel-btn {
+        background: #2563eb;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        border: none;
+      }
+      .profile-btn {
+        background: #475569;
+      }
+      .admin-panel-btn {
+        background: #dc2626;
+        display: none;
+      }
+
+      /* --- ADMIN CONFIG MODAL --- */
+      .admin-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 2500;
+        overflow-y: auto;
+        padding: 20px 0;
+      }
+      .admin-modal.active {
+        display: flex;
+      }
+      .admin-scroll-box {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        width: 100%;
+        max-width: 650px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      /* --- PROFIL MODAL --- */
+      .profile-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+      }
+      .profile-modal.active {
+        display: flex;
+      }
+      .logout-btn {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 10px;
+        width: 100%;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 15px;
+      }
+
+      /* --- KATALOG VA GRID --- */
+      .control-panel {
+        padding: 20px 30px 0 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      .categories {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+        padding: 8px 16px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        color: #475569;
+      }
+      .tab-btn.active {
+        background: #2563eb;
+        color: white;
+        border-color: #2563eb;
+      }
+
+      .container {
+        padding: 20px 30px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+      }
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .flag-img {
+        width: 32px;
+        height: 22px;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .price {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2563eb;
+        margin-top: 14px;
+      }
+      .add-to-cart-btn {
+        width: 100%;
+        margin-top: 14px;
+        padding: 10px;
+        border: none;
+        border-radius: 10px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .add-to-cart-btn:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+      }
+
+      /* --- SAVAT DRAWER --- */
+      #cart {
+        position: fixed;
+        right: -380px;
+        top: 0;
+        width: 380px;
+        height: 100vh;
+        background: white;
+        padding: 25px 20px;
+        box-shadow: -5px 0 25px rgba(0, 0, 0, 0.08);
+        transition: right 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+      }
+      #cart.active {
+        right: 0;
+      }
+      .cart-header-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 15px;
+      }
+      .close-cart {
+        font-size: 24px;
+        cursor: pointer;
+        color: #64748b;
+      }
+      #items {
+        flex: 1;
+        overflow-y: auto;
+      }
+      .cart-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .cart-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .qty-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f1f5f9;
+        padding: 4px 8px;
+        border-radius: 8px;
+      }
+      .qty-btn {
+        background: none;
+        border: none;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .total-box {
+        border-top: 1px solid #e2e8f0;
+        padding-top: 15px;
+        margin-bottom: 15px;
+      }
+      .total {
+        font-size: 22px;
+        font-weight: 700;
+        color: #2563eb;
+      }
+      .checkout {
+        background: #10b981;
+        border: none;
+        color: white;
+        padding: 12px;
+        font-weight: 600;
+        border-radius: 10px;
+        width: 100%;
+        cursor: pointer;
+      }
+      #overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.3);
+        display: none;
+        z-index: 998;
+      }
+      #overlay.active {
+        display: block;
+      }
+      .close-md {
+        float: right;
+        cursor: pointer;
+        font-size: 20px;
+        color: #64748b;
+      }
+
+      /* --- ADMIN JADVAL STYLLARI --- */
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        font-size: 13px;
+      }
+      .admin-table th,
+      .admin-table td {
+        border: 1px solid #e2e8f0;
+        padding: 8px;
+        text-align: left;
+      }
+      .admin-table th {
+        background: #f1f5f9;
+      }
+      .adm-btn {
+        padding: 4px 8px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 11px;
+        margin-right: 2px;
+        color: white;
+      }
+      .btn-edit {
+        background: #f59e0b;
+      }
+      .btn-zero {
+        background: #64748b;
+      }
+      .btn-del {
+        background: #ef4444;
+      }
+
+      @media (max-width: 768px) {
+        header {
+          padding: 15px;
+          justify-content: center;
+        }
+        .top {
+          width: 100%;
+          justify-content: center;
+        }
+        #search {
+          width: 100%;
+        }
+        .control-panel {
+          flex-direction: column;
+          align-items: stretch;
+          padding: 15px;
+        }
+        .container {
+          padding: 15px;
+          grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+          gap: 12px;
+        }
+        #cart {
+          width: 100%;
+          right: -100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Soya qatlam -->
+    <div id="overlay" onclick="toggleCart()"></div>
+
+    <!-- KIRISH / RO'YXATDAN O'TISH TIZIMI (AUTH) -->
+    <div class="auth-overlay" id="authOverlay">
+      <div class="auth-box" id="loginBox">
+        <h2>Tizimga kirish</h2>
+        <p>Davom etish uchun hisobingizga kiring</p>
+        <div class="form-group">
+          <label>Login / Username</label>
+          <input type="text" id="loginUser" placeholder="Loginni kiriting" />
+        </div>
+        <div class="form-group">
+          <label>Parol</label>
+          <input
+            type="password"
+            id="loginPass"
+            placeholder="Parolni kiriting"
+          />
+        </div>
+        <button class="auth-btn" onclick="handleLogin()">Kirish</button>
+        <div class="switch-auth">
+          Akkauntingiz yo'qmi?
+          <span onclick="toggleAuthView(true)">Ro'yxatdan o'tish</span>
+        </div>
+      </div>
+
+      <div class="auth-box" id="registerBox" style="display: none">
+        <h2>Ro'yxatdan o'tish</h2>
+        <p>Yangi hisob yaratish uchun to'ldiring</p>
+        <div class="form-group">
+          <label>Login / Username</label>
+          <input type="text" id="regUser" placeholder="Masalan: sardor12" />
+        </div>
+        <div class="form-group">
+          <label>Parol</label>
+          <input type="password" id="regPass" placeholder="Kamida 4 ta belgi" />
+        </div>
+        <div class="form-group">
+          <label>Telefon raqam</label>
+          <input type="tel" id="regPhone" placeholder="+998901234567" />
+        </div>
+        <div class="form-group">
+          <label>Telegram Username</label>
+          <input type="text" id="regTg" placeholder="@username" />
+        </div>
+        <button class="auth-btn" onclick="handleRegister()">
+          Ro'yxatdan o'tish
+        </button>
+        <div class="switch-auth">
+          Akkauntingiz bormi?
+          <span onclick="toggleAuthView(false)">Kirish</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFIL MODAL OYNASI -->
+    <div class="profile-modal" id="profileModal">
+      <div
+        class="modal-box"
+        style="
+          background: white;
+          padding: 25px;
+          border-radius: 15px;
+          width: 100%;
+          max-width: 350px;
+          min-width: 320px;
+        "
+      >
+        <span
+          class="close-md"
+          onclick="
+            document.getElementById('profileModal').classList.remove('active')
+          "
+          >&times;</span
+        >
+        <h3 style="margin-bottom: 15px">👤 Shaxsiy Profil</h3>
+        <div id="profileDetails" style="font-size: 14px; line-height: 2"></div>
+        <button class="logout-btn" onclick="handleLogout()">
+          🚪 Akkauntdan chiqish
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL SOZLAMALARI VA NOMERLARNI TAHRIRLASH MODALI -->
+    <div class="admin-modal" id="adminModal">
+      <div class="admin-scroll-box">
+        <span
+          class="close-md"
+          onclick="
+            document.getElementById('adminModal').classList.remove('active')
+          "
+          >&times;</span
+        >
+        <h3 style="margin-bottom: 15px; color: #dc2626">
+          🛠 Admin Panel & Sozlamalar
+        </h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+          <div class="form-group">
+            <label>Telegram Bot Token</label>
+            <input type="text" id="cfgToken" />
+          </div>
+          <div class="form-group">
+            <label>Admin Telegram ID</label>
+            <input type="text" id="cfgAdminId" />
+          </div>
+        </div>
+        <button
+          class="auth-btn"
+          style="background: #10b981; margin-bottom: 20px"
+          onclick="saveAdminConfig()"
+        >
+          Sozlamalarni saqlash
+        </button>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 15px 0" />
+
+        <!-- YANGI NOMER QO'SHISH SHAKLI -->
+        <h4 style="margin-bottom: 10px; color: #2563eb">
+          ➕ Yangi Davlat / Nomer qo'shish
+        </h4>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 12px;
+          "
+        >
+          <div class="form-group">
+            <label>Davlat nomi (Inglizcha)</label>
+            <input type="text" id="addName" placeholder="Uzbekistan" />
+          </div>
+          <div class="form-group">
+            <label>Kod (2 harfli, Masalan: UZ)</label>
+            <input type="text" id="addCode" placeholder="UZ" maxlength="2" />
+          </div>
+          <div class="form-group">
+            <label>Soni</label>
+            <input type="number" id="addCount" placeholder="100" />
+          </div>
+          <div class="form-group">
+            <label>Narxi (so'mda)</label>
+            <input type="number" id="addPrice" placeholder="5000" />
+          </div>
+          <div class="form-group" style="grid-column: span 2">
+            <label>Mintaqa (Region)</label>
+            <select id="addRegion">
+              <option value="Asia">Asia</option>
+              <option value="Europe">Europe</option>
+              <option value="America">America</option>
+              <option value="Africa">Africa</option>
+            </select>
+          </div>
+        </div>
+        <button
+          class="auth-btn"
+          style="background: #2563eb; margin-bottom: 25px"
+          onclick="addNewCountry()"
+        >
+          Nomerlar bazasiga qo'shish
+        </button>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 15px 0" />
+
+        <!-- TAHRIRLASH JADVALI -->
+        <h4 style="margin-bottom: 10px; color: #0f172a">
+          📊 Nomerlarni boshqarish jadvali
+        </h4>
+        <div style="overflow-x: auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Davlat</th>
+                <th>Soni</th>
+                <th>Narxi</th>
+                <th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <!-- JS orqali to'ladi -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASOSIY INTERFEYS -->
+    <header>
+      <div class="logo">SMS SHOP</div>
+      <div class="top">
+        <select id="lang" onchange="changeLanguage()">
+          <option value="uz">🇺🇿 O'zbek</option>
+          <option value="ru">🇷🇺 Русский</option>
+        </select>
+        <input type="text" id="search" placeholder="Davlat qidirish..." />
+        <button
+          class="admin-panel-btn"
+          id="adminBtn"
+          onclick="openAdminPanel()"
+        >
+          🛠 Admin Panel
+        </button>
+        <button class="profile-btn" onclick="openProfileModal()">
+          👤 Profil
+        </button>
+        <div id="cartBtn" onclick="toggleCart()">
+          🛒 Savat (<span id="count">0</span>)
+        </div>
+      </div>
+    </header>
+
+    <div class="control-panel">
+      <div class="categories" id="tabs">
+        <button class="tab-btn active" onclick="filterCategory('all', this)">
+          All
+        </button>
+        <button class="tab-btn" onclick="filterCategory('Asia', this)">
+          Asia
+        </button>
+        <button class="tab-btn" onclick="filterCategory('Europe', this)">
+          Europe
+        </button>
+        <button class="tab-btn" onclick="filterCategory('America', this)">
+          America
+        </button>
+        <button class="tab-btn" onclick="filterCategory('Africa', this)">
+          Africa
+        </button>
+      </div>
+      <select id="sort" onchange="sortCountries()">
+        <option value="default">Saralash: Standart</option>
+        <option value="cheap">Narx: Arzonidan</option>
+        <option value="expensive">Narx: Qimmatidan</option>
+      </select>
+    </div>
+
+    <div class="container" id="list"></div>
+
+    <!-- SAVAT DRAWER -->
+    <div id="cart">
+      <div class="cart-header-box">
+        <h2>🛒 Savat</h2>
+        <span class="close-cart" onclick="toggleCart()">&times;</span>
+      </div>
+      <div id="items"></div>
+      <div class="total-box">
+        <div>Umumiy summa:</div>
+        <div class="total" id="total">0 so'm</div>
+      </div>
+      <button class="checkout" onclick="checkout()">Rasmiylashtirish</button>
+    </div>
+
+    <script>
+      let BOT_TOKEN = '7963287342:AAHGfE2xLg...';
+      let ADMIN_ID = '123456789';
+
+      let cart = [];
+      let currentLang = 'uz';
+      let currentCategory = 'all';
+      let currentUser = null;
+
+      // 50 TA ENG OMMABOP DAVLATLAR RO'YXATI
+      const defaultCountries = [
+        // --- ASIA ---
+        {
+          name: 'Uzbekistan',
+          code: 'UZ',
+          count: 450,
+          price: 4000,
+          region: 'Asia',
+        },
+        {
+          name: 'Kazakhstan',
+          code: 'KZ',
+          count: 320,
+          price: 5000,
+          region: 'Asia',
+        },
+        {
+          name: 'Kyrgyzstan',
+          code: 'KG',
+          count: 180,
+          price: 4500,
+          region: 'Asia',
+        },
+        {
+          name: 'Tajikistan',
+          code: 'TJ',
+          count: 120,
+          price: 5500,
+          region: 'Asia',
+        },
+        {
+          name: 'Turkmenistan',
+          code: 'TM',
+          count: 60,
+          price: 9000,
+          region: 'Asia',
+        },
+        {
+          name: 'Afghanistan',
+          code: 'AF',
+          count: 80,
+          price: 9000,
+          region: 'Asia',
+        },
+        {
+          name: 'Bangladesh',
+          code: 'BD',
+          count: 2026,
+          price: 3000,
+          region: 'Asia',
+        },
+        { name: 'China', code: 'CN', count: 1500, price: 8000, region: 'Asia' },
+        { name: 'India', code: 'IN', count: 2500, price: 3500, region: 'Asia' },
+        {
+          name: 'Indonesia',
+          code: 'ID',
+          count: 980,
+          price: 4000,
+          region: 'Asia',
+        },
+        { name: 'Japan', code: 'JP', count: 210, price: 18000, region: 'Asia' },
+        {
+          name: 'Malaysia',
+          code: 'MY',
+          count: 340,
+          price: 6000,
+          region: 'Asia',
+        },
+        {
+          name: 'Pakistan',
+          code: 'PK',
+          count: 1100,
+          price: 3000,
+          region: 'Asia',
+        },
+        {
+          name: 'Philippines',
+          code: 'PH',
+          count: 750,
+          price: 4500,
+          region: 'Asia',
+        },
+        {
+          name: 'Saudi Arabia',
+          code: 'SA',
+          count: 290,
+          price: 12000,
+          region: 'Asia',
+        },
+        {
+          name: 'South Korea',
+          code: 'KR',
+          count: 190,
+          price: 16000,
+          region: 'Asia',
+        },
+        {
+          name: 'Thailand',
+          code: 'TH',
+          count: 540,
+          price: 5000,
+          region: 'Asia',
+        },
+        { name: 'Turkey', code: 'TR', count: 880, price: 7000, region: 'Asia' },
+        { name: 'UAE', code: 'AE', count: 150, price: 15000, region: 'Asia' },
+        {
+          name: 'Vietnam',
+          code: 'VN',
+          count: 1250,
+          price: 3500,
+          region: 'Asia',
+        },
+
+        // --- EUROPE ---
+        {
+          name: 'Russia',
+          code: 'RU',
+          count: 3500,
+          price: 3000,
+          region: 'Europe',
+        },
+        {
+          name: 'Ukraine',
+          code: 'UA',
+          count: 920,
+          price: 5000,
+          region: 'Europe',
+        },
+        {
+          name: 'Albania',
+          code: 'AL',
+          count: 38,
+          price: 11000,
+          region: 'Europe',
+        },
+        {
+          name: 'France',
+          code: 'FR',
+          count: 410,
+          price: 14000,
+          region: 'Europe',
+        },
+        {
+          name: 'Germany',
+          code: 'DE',
+          count: 123,
+          price: 15000,
+          region: 'Europe',
+        },
+        {
+          name: 'Italy',
+          code: 'IT',
+          count: 330,
+          price: 13000,
+          region: 'Europe',
+        },
+        {
+          name: 'Netherlands',
+          code: 'NL',
+          count: 220,
+          price: 16000,
+          region: 'Europe',
+        },
+        {
+          name: 'Poland',
+          code: 'PL',
+          count: 670,
+          price: 6500,
+          region: 'Europe',
+        },
+        {
+          name: 'Spain',
+          code: 'ES',
+          count: 390,
+          price: 12000,
+          region: 'Europe',
+        },
+        {
+          name: 'United Kingdom',
+          code: 'GB',
+          count: 1400,
+          price: 6000,
+          region: 'Europe',
+        },
+        {
+          name: 'Sweden',
+          code: 'SE',
+          count: 180,
+          price: 14000,
+          region: 'Europe',
+        },
+        {
+          name: 'Switzerland',
+          code: 'CH',
+          count: 95,
+          price: 22000,
+          region: 'Europe',
+        },
+
+        // --- AMERICA ---
+        {
+          name: 'United States',
+          code: 'US',
+          count: 3895,
+          price: 4000,
+          region: 'America',
+        },
+        {
+          name: 'Canada',
+          code: 'CA',
+          count: 840,
+          price: 6000,
+          region: 'America',
+        },
+        {
+          name: 'Argentina',
+          code: 'AR',
+          count: 132,
+          price: 7000,
+          region: 'America',
+        },
+        {
+          name: 'Brazil',
+          code: 'BR',
+          count: 805,
+          price: 5500,
+          region: 'America',
+        },
+        {
+          name: 'Colombia',
+          code: 'CO',
+          count: 460,
+          price: 6000,
+          region: 'America',
+        },
+        {
+          name: 'Mexico',
+          code: 'MX',
+          count: 910,
+          price: 5000,
+          region: 'America',
+        },
+        {
+          name: 'Peru',
+          code: 'PE',
+          count: 230,
+          price: 6500,
+          region: 'America',
+        },
+        {
+          name: 'Chile',
+          code: 'CL',
+          count: 170,
+          price: 7500,
+          region: 'America',
+        },
+
+        // --- AFRICA ---
+        {
+          name: 'Egypt',
+          code: 'EG',
+          count: 652,
+          price: 4000,
+          region: 'Africa',
+        },
+        {
+          name: 'Algeria',
+          code: 'DZ',
+          count: 310,
+          price: 5000,
+          region: 'Africa',
+        },
+        {
+          name: 'Morocco',
+          code: 'MA',
+          count: 420,
+          price: 5500,
+          region: 'Africa',
+        },
+        {
+          name: 'Nigeria',
+          code: 'NG',
+          count: 1150,
+          price: 3500,
+          region: 'Africa',
+        },
+        {
+          name: 'South Africa',
+          code: 'ZA',
+          count: 380,
+          price: 7000,
+          region: 'Africa',
+        },
+        {
+          name: 'Kenya',
+          code: 'KE',
+          count: 290,
+          price: 4500,
+          region: 'Africa',
+        },
+        {
+          name: 'Tunisia',
+          code: 'TN',
+          count: 150,
+          price: 6000,
+          region: 'Africa',
+        },
+        {
+          name: 'Ghana',
+          code: 'GH',
+          count: 240,
+          price: 4000,
+          region: 'Africa',
+        },
+      ];
+
+      let countries =
+        JSON.parse(localStorage.getItem('shop_countries')) || defaultCountries;
+
+      window.onload = function () {
+        const sessionUser = localStorage.getItem('active_user');
+        if (sessionUser) {
+          currentUser = JSON.parse(sessionUser);
+          document.getElementById('authOverlay').style.display = 'none';
+          checkAdminStatus();
+        }
+
+        document.getElementById('cfgToken').value = BOT_TOKEN;
+        document.getElementById('cfgAdminId').value = ADMIN_ID;
+
+        render(countries);
+      };
+
+      // AUTH LOGIN TIZIMI
+      function toggleAuthView(isRegister) {
+        document.getElementById('loginBox').style.display = isRegister
+          ? 'none'
+          : 'block';
+        document.getElementById('registerBox').style.display = isRegister
+          ? 'block'
+          : 'none';
+      }
+
+      function handleLogin() {
+        const user = document.getElementById('loginUser').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
+
+        if (!user || !pass) {
+          alert("Barcha maydonlarni to'ldiring!");
+          return;
+        }
+
+        if (user === 'Ardosher' && pass === '2013') {
+          currentUser = {
+            username: 'Ardosher',
+            role: 'admin',
+            phone: 'Tizim rahbari',
+            tg: '@admin',
+          };
+          localStorage.setItem('active_user', JSON.stringify(currentUser));
+          document.getElementById('authOverlay').style.display = 'none';
+          checkAdminStatus();
+          alert('Xush kelibsiz, Admin! 🛠');
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('shop_users') || '[]');
+        const found = users.find(
+          (u) => u.username === user && u.password === pass
+        );
+
+        if (found) {
+          currentUser = found;
+          localStorage.setItem('active_user', JSON.stringify(currentUser));
+          document.getElementById('authOverlay').style.display = 'none';
+          checkAdminStatus();
+        } else {
+          alert("Login yoki parol noto'g'ri!");
+        }
+      }
+
+      function handleRegister() {
+        const user = document.getElementById('regUser').value.trim();
+        const pass = document.getElementById('regPass').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const tg = document.getElementById('regTg').value.trim();
+
+        if (!user || !pass || !phone || !tg) {
+          alert("Barcha maydonlarni to'ldiring!");
+          return;
+        }
+        if (user === 'Ardosher') {
+          alert('Ushbu login band!');
+          return;
+        }
+
+        let users = JSON.parse(localStorage.getItem('shop_users') || '[]');
+        if (users.some((u) => u.username === user)) {
+          alert('Ushbu login band!');
+          return;
+        }
+
+        const newUser = {
+          username: user,
+          password: pass,
+          phone,
+          tg,
+          role: 'user',
+        };
+        users.push(newUser);
+        localStorage.setItem('shop_users', JSON.stringify(users));
+
+        alert("Muvaffaqiyatli ro'yxatdan o'tdingiz! Endi tizimga kiring.");
+        toggleAuthView(false);
+      }
+
+      function checkAdminStatus() {
+        if (currentUser && currentUser.role === 'admin') {
+          document.getElementById('adminBtn').style.display = 'block';
+        } else {
+          document.getElementById('adminBtn').style.display = 'none';
+        }
+      }
+
+      function openProfileModal() {
+        if (!currentUser) return;
+        let html = `
+          <p><b>Login:</b> ${currentUser.username}</p>
+          <p><b>Telefon:</b> ${currentUser.phone}</p>
+          <p><b>Telegram:</b> ${currentUser.tg}</p>
+          <p><b>Status:</b> ${currentUser.role === 'admin' ? '🔴 Admin' : '🟢 Foydalanuvchi'}</p>
+        `;
+        document.getElementById('profileDetails').innerHTML = html;
+        document.getElementById('profileModal').classList.add('active');
+      }
+
+      function handleLogout() {
+        localStorage.removeItem('active_user');
+        currentUser = null;
+        document.getElementById('profileModal').classList.remove('active');
+        document.getElementById('authOverlay').style.display = 'flex';
+        document.getElementById('loginUser').value = '';
+        document.getElementById('loginPass').value = '';
+        checkAdminStatus();
+      }
+
+      function saveAdminConfig() {
+        BOT_TOKEN = document.getElementById('cfgToken').value;
+        ADMIN_ID = document.getElementById('cfgAdminId').value;
+        alert('Bot sozlamalari yangilandi!');
+      }
+
+      /* --- ADMIN PANEL FUNKSIYALARI --- */
+      function openAdminPanel() {
+        document.getElementById('adminModal').classList.add('active');
+        renderAdminTable();
+      }
+
+      function renderAdminTable() {
+        const tbody = document.getElementById('adminTableBody');
+        tbody.innerHTML = '';
+        countries.forEach((c, index) => {
+          tbody.innerHTML += `
+            <tr>
+              <td><b>${c.name}</b> (${c.code})</td>
+              <td>${c.count} ta</td>
+              <td>${c.price.toLocaleString()} so'm</td>
+              <td>
+                <button class="adm-btn btn-edit" onclick="editCountry(${index})">📝</button>
+                <button class="adm-btn btn-zero" onclick="setZeroCount(${index})">🚫 0 ta</button>
+                <button class="adm-btn btn-del" onclick="deleteCountry(${index})">❌</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      function addNewCountry() {
+        const name = document.getElementById('addName').value.trim();
+        const code = document
+          .getElementById('addCode')
+          .value.trim()
+          .toUpperCase();
+        const count = parseInt(document.getElementById('addCount').value);
+        const price = parseInt(document.getElementById('addPrice').value);
+        const region = document.getElementById('addRegion').value;
+
+        if (!name || !code || isNaN(count) || isNaN(price)) {
+          alert("Iltimos, barcha maydonlarni to'g'ri to'ldiring!");
+          return;
+        }
+
+        countries.push({ name, code, count, price, region });
+        saveCountriesToStorage();
+        renderAdminTable();
+        filterAndSort();
+
+        // Formani tozalash
+        document.getElementById('addName').value = '';
+        document.getElementById('addCode').value = '';
+        document.getElementById('addCount').value = '';
+        document.getElementById('addPrice').value = '';
+        alert("Yangi davlat muvaffaqiyatli qo'shildi! ✅");
+      }
+
+      function editCountry(index) {
+        const c = countries[index];
+        const newCount = prompt(
+          `${c.name} uchun yangi sonini kiriting:`,
+          c.count
+        );
+        if (newCount === null) return;
+        const newPrice = prompt(
+          `${c.name} uchun yangi narxini kiriting (so'mda):`,
+          c.price
+        );
+        if (newPrice === null) return;
+
+        countries[index].count = parseInt(newCount) || 0;
+        countries[index].price = parseInt(newPrice) || 0;
+
+        saveCountriesToStorage();
+        renderAdminTable();
+        filterAndSort();
+        alert("Ma'lumotlar tahrirlandi! 👍");
+      }
+
+      function setZeroCount(index) {
+        if (
+          confirm(
+            `${countries[index].name} nomerlarini "Qolmadi" (0 ta) qilmoqchimisiz?`
+          )
+        ) {
+          countries[index].count = 0;
+          saveCountriesToStorage();
+          renderAdminTable();
+          filterAndSort();
+        }
+      }
+
+      function deleteCountry(index) {
+        if (
+          confirm(
+            `${countries[index].name} davlatini bazadan butunlay o'chirib tashlamoqchimisiz?`
+          )
+        ) {
+          countries.splice(index, 1);
+          saveCountriesToStorage();
+          renderAdminTable();
+          filterAndSort();
+        }
+      }
+
+      function saveCountriesToStorage() {
+        localStorage.setItem('shop_countries', JSON.stringify(countries));
+      }
+
+      /* --- ASOSIY INTERFEYS FUNKSIYALARI --- */
+      function render(data) {
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        data.forEach((item) => {
+          const flagUrl = `https://flagcdn.com/w40/${item.code.toLowerCase()}.png`;
+          const isAvailable = item.count > 0;
+          list.innerHTML += `
+            <div class="card">
+                <div>
+                  <div class="card-header">
+                    <img src="${flagUrl}" class="flag-img" onerror="this.style.display='none'">
+                    <h3>${item.name}</h3>
+                  </div>
+                  <p style="color: ${isAvailable ? '#475569' : '#ef4444'}; font-weight: ${isAvailable ? '400' : '600'}">
+                    ${isAvailable ? item.count + ' ta mavjud' : 'Nomer qolmadi!'}
+                  </p>
+                </div>
+                <div>
+                  <div class="price">${item.price.toLocaleString()} so'm</div>
+                  <button class="add-to-cart-btn" ${isAvailable ? '' : 'disabled'} onclick="addToCart('${item.name}', ${item.price})">
+                    ${isAvailable ? "Savatga qo'shish" : 'Mavjud emas'}
+                  </button>
+                </div>
+            </div>`;
+        });
+      }
+
+      document
+        .getElementById('search')
+        .addEventListener('input', () => filterAndSort());
+
+      function filterCategory(category, element) {
+        currentCategory = category;
+        document
+          .querySelectorAll('.tab-btn')
+          .forEach((btn) => btn.classList.remove('active'));
+        element.classList.add('active');
+        filterAndSort();
+      }
+
+      function sortCountries() {
+        filterAndSort();
+      }
+
+      function filterAndSort() {
+        const searchText = document
+          .getElementById('search')
+          .value.toLowerCase();
+        let filtered = countries.filter((c) => {
+          const matchText = c.name.toLowerCase().includes(searchText);
+          const matchCategory =
+            currentCategory === 'all' || c.region === currentCategory;
+          return matchText && matchCategory;
+        });
+        const sortType = document.getElementById('sort').value;
+        if (sortType === 'cheap') filtered.sort((a, b) => a.price - b.price);
+        if (sortType === 'expensive')
+          filtered.sort((a, b) => b.price - a.price);
+        render(filtered);
+      }
+
+      function addToCart(name, price) {
+        const existing = cart.find((item) => item.name === name);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({ name, price, qty: 1 });
+        }
+        updateCart();
+      }
+
+      function changeQty(index, amt) {
+        cart[index].qty += amt;
+        if (cart[index].qty <= 0) cart.splice(index, 1);
+        updateCart();
+      }
+
+      function updateCart() {
+        document.getElementById('count').innerText = cart.reduce(
+          (sum, i) => sum + i.qty,
+          0
+        );
+        let html = '';
+        let total = 0;
+        cart.forEach((item, index) => {
+          total += item.price * item.qty;
+          html += `
+            <div class="cart-item">
+                <div class="cart-item-row"><b>${item.name}</b></div>
+                <div class="cart-item-row">
+                    <span>${item.price.toLocaleString()} so'm</span>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                    </div>
+                </div>
+            </div>`;
+        });
+        document.getElementById('items').innerHTML = html;
+        document.getElementById('total').innerText =
+          total.toLocaleString() + " so'm";
+      }
+
+      function toggleCart() {
+        document.getElementById('cart').classList.toggle('active');
+        document.getElementById('overlay').classList.toggle('active');
+      }
+
+      function checkout() {
+        if (cart.length === 0) {
+          alert("Savat bo'sh!");
+          return;
+        }
+
+        let txt =
+          `🛍 YANGI BUYURTMA!\n\n` +
+          `👤 Mijoz: ${currentUser.username}\n` +
+          `📞 Telefon: ${currentUser.phone}\n` +
+          `💬 Telegram: ${currentUser.tg}\n\n` +
+          `📦 Raqamlar:\n`;
+
+        let jami = 0;
+        cart.forEach((item, i) => {
+          txt += `${i + 1}. ${item.name} - ${item.qty} ta\n`;
+          jami += item.price * item.qty;
+        });
+        txt += `\n💵 Jami: ${jami.toLocaleString()} so'm`;
+
+        fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: ADMIN_ID, text: txt }),
+        }).then((res) => {
+          if (res.ok) {
+            alert('Buyurtma yuborildi! ✅');
+            cart = [];
+            updateCart();
+            toggleCart();
+          } else {
+            alert('Xatolik! Bot token yoki Admin ID sozlanmagan.');
+          }
+        });
+      }
+
+      function changeLanguage() {
+        currentLang = document.getElementById('lang').value;
+        document.getElementById('search').placeholder =
+          currentLang === 'uz' ? 'Davlat qidirish...' : 'Поиск страны...';
+      }
+    </script>
+  </body>
+</html>
